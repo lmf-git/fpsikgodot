@@ -1,0 +1,126 @@
+[gd_scene load_steps=13 format=3 uid="uid://player_scene"]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/weapon_manager.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/arms_ik_controller.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/upper_body_follow.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/fps_head_hider.gd" id="5"]
+[ext_resource type="PackedScene" path="res://models/character.gltf" id="6"]
+[ext_resource type="Script" path="res://scripts/hand_poser.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/foot_ik_controller.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/ladder_climb_controller.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/pickup_ik_controller.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/mantle_controller.gd" id="11"]
+
+[sub_resource type="CapsuleShape3D" id="1"]
+radius = 0.35
+height = 1.8
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+floor_stop_on_slope = true
+floor_constant_speed = true
+floor_block_on_wall = true
+floor_max_angle = 0.872665
+floor_snap_length = 0.3
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("1")
+
+[node name="CameraPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -0.15)
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot"]
+current = true
+fov = 75.0
+near = 0.01
+
+[node name="InteractionRay" type="RayCast3D" parent="CameraPivot/Camera3D"]
+target_position = Vector3(0, 0, -3)
+collision_mask = 4
+
+[node name="BodyAimPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+
+[node name="WeaponManager" type="Node3D" parent="BodyAimPivot"]
+script = ExtResource("2")
+
+[node name="WeaponHolder" type="Node3D" parent="BodyAimPivot/WeaponManager"]
+
+[node name="HipPosition" type="Node3D" parent="BodyAimPivot/WeaponManager"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, -0.15, -0.65)
+
+[node name="ADSPosition" type="Node3D" parent="BodyAimPivot/WeaponManager"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, -0.5)
+
+[node name="LeftHandTarget" type="Node3D" parent="BodyAimPivot/WeaponManager"]
+
+[node name="RightHandTarget" type="Node3D" parent="BodyAimPivot/WeaponManager"]
+
+[node name="CharacterArms" parent="." instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="IKController" type="Node3D" parent="CharacterArms"]
+script = ExtResource("3")
+
+[node name="UpperBodyFollow" type="Node3D" parent="CharacterArms"]
+script = ExtResource("4")
+is_fps_character = true
+
+[node name="HeadHider" type="Node3D" parent="CharacterArms"]
+script = ExtResource("5")
+
+[node name="HandPoser" type="Node3D" parent="CharacterArms"]
+script = ExtResource("7")
+
+[node name="FootIKController" type="Node3D" parent="CharacterArms"]
+script = ExtResource("8")
+
+[node name="LadderClimbController" type="Node3D" parent="CharacterArms"]
+script = ExtResource("9")
+
+[node name="PickupIKController" type="Node3D" parent="CharacterArms"]
+script = ExtResource("10")
+
+[node name="MantleController" type="Node3D" parent="CharacterArms"]
+script = ExtResource("11")
+
+[node name="ThirdPersonPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="ThirdPersonPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+collision_mask = 1
+spring_length = 3.0
+
+[node name="ThirdPersonCamera" type="Camera3D" parent="ThirdPersonPivot/SpringArm3D"]
+current = false
+fov = 70.0
+
+[node name="FullBodyModel" parent="." instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+visible = false
+
+[node name="IKController3P" type="Node3D" parent="FullBodyModel"]
+script = ExtResource("3")
+
+[node name="UpperBodyFollow3P" type="Node3D" parent="FullBodyModel"]
+script = ExtResource("4")
+
+[node name="HandPoser3P" type="Node3D" parent="FullBodyModel"]
+script = ExtResource("7")
+
+[node name="FootIKController3P" type="Node3D" parent="FullBodyModel"]
+script = ExtResource("8")
+
+[node name="LadderClimbController3P" type="Node3D" parent="FullBodyModel"]
+script = ExtResource("9")
+
+[node name="PickupIKController3P" type="Node3D" parent="FullBodyModel"]
+script = ExtResource("10")
+
+[node name="MantleController3P" type="Node3D" parent="FullBodyModel"]
+script = ExtResource("11")

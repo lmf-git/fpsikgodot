@@ -1,0 +1,338 @@
+[gd_scene load_steps=8 format=3 uid="uid://climbing_wall_scene"]
+
+[ext_resource type="Script" path="res://scripts/climbing_wall.gd" id="1"]
+
+[sub_resource type="BoxMesh" id="1"]
+size = Vector3(6, 5, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="2"]
+albedo_color = Color(0.35, 0.32, 0.3, 1)
+
+[sub_resource type="BoxShape3D" id="3"]
+size = Vector3(6, 5, 0.3)
+
+[sub_resource type="BoxMesh" id="4"]
+size = Vector3(0.15, 0.08, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="5"]
+albedo_color = Color(0.8, 0.6, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="6"]
+albedo_color = Color(0.2, 0.7, 0.3, 1)
+
+[node name="ClimbingWall" type="StaticBody3D" groups=["climbing_wall"]]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+wall_width = 6.0
+
+[node name="WallMesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("1")
+surface_material_override/0 = SubResource("2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("3")
+
+[node name="Handholds" type="Node3D" parent="."]
+
+[node name="H1" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, -1.4, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H2" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, -1.0, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H3" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, -1.3, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H4" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, -1.0, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H5" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, -1.4, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H6" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, -1.1, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H7" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, -0.5, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H8" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, -0.3, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H9" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, -0.6, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H10" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, -0.4, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H11" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -0.2, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H12" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, -0.5, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H13" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.3, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H14" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.5, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H15" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.2, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H16" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.4, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H17" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.6, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H18" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.3, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H19" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 1.1, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H20" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, 1.3, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H21" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 1.0, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H22" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.2, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H23" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.4, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H24" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.1, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H25" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 1.9, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H26" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 2.1, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H27" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.8, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H28" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 2.0, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H29" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.9, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="H30" type="MeshInstance3D" parent="Handholds" groups=["handhold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 2.2, 0.2)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("5")
+
+[node name="Footholds" type="Node3D" parent="."]
+
+[node name="F1" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, -2.3, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F2" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, -2.1, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F3" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, -2.4, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F4" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -2.0, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F5" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, -2.3, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F6" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, -2.1, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F7" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, -1.6, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F8" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, -1.4, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F9" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, -1.7, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F10" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -1.5, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F11" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, -1.3, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F12" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, -1.6, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F13" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, -0.8, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F14" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, -0.6, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F15" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, -0.9, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F16" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, -0.7, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F17" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, -0.5, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F18" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -0.8, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F19" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 0.0, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F20" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.2, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F21" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, -0.1, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F22" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.1, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F23" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0.3, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F24" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.0, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F25" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.8, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F26" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 1.0, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F27" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.7, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F28" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.9, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F29" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.1, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")
+
+[node name="F30" type="MeshInstance3D" parent="Footholds" groups=["foothold"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.8, 0.18)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("6")

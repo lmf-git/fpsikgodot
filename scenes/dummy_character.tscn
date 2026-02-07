@@ -1,0 +1,63 @@
+[gd_scene load_steps=7 format=3 uid="uid://dummy_character"]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.8, 0.6, 0.5, 1)
+
+[sub_resource type="StandardMaterial3D" id="2"]
+albedo_color = Color(0.2, 0.3, 0.6, 1)
+
+[sub_resource type="StandardMaterial3D" id="3"]
+albedo_color = Color(0.3, 0.25, 0.2, 1)
+
+[sub_resource type="CapsuleMesh" id="4"]
+radius = 0.25
+height = 1.0
+
+[sub_resource type="SphereMesh" id="5"]
+radius = 0.15
+height = 0.3
+
+[sub_resource type="CapsuleMesh" id="6"]
+radius = 0.08
+height = 0.5
+
+[sub_resource type="BoxMesh" id="7"]
+size = Vector3(0.12, 0.5, 0.12)
+
+[node name="DummyCharacter" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+mesh = SubResource("4")
+surface_material_override/0 = SubResource("2")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+mesh = SubResource("5")
+surface_material_override/0 = SubResource("1")
+
+[node name="LeftArm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.35, 1.2, 0)
+mesh = SubResource("6")
+surface_material_override/0 = SubResource("2")
+
+[node name="LeftHand" type="Node3D" parent="LeftArm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+
+[node name="RightArm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.35, 1.2, 0)
+mesh = SubResource("6")
+surface_material_override/0 = SubResource("2")
+
+[node name="RightHand" type="Node3D" parent="RightArm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+
+[node name="LeftLeg" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.3, 0)
+mesh = SubResource("7")
+surface_material_override/0 = SubResource("3")
+
+[node name="RightLeg" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.3, 0)
+mesh = SubResource("7")
+surface_material_override/0 = SubResource("3")

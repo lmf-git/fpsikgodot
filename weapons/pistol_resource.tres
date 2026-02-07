@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponResource" load_steps=3 format=3 uid="uid://pistol_resource"]
+
+[ext_resource type="Script" path="res://scripts/weapon_resource.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://pistol_scene" path="res://weapons/pistol.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+name = "Pistol"
+weapon_scene = ExtResource("2")
+damage = 15.0
+fire_rate = 0.2
+weapon_range = 50.0
+magazine_size = 12
+reload_time = 1.2
+auto_reload = true
+automatic = false
+recoil_kick_back = 0.04
+recoil_kick_up = 0.03
+recoil_kick_side = 0.01
+base_spread = 0.0
+spread_increase = 0.015
+max_spread = 0.12

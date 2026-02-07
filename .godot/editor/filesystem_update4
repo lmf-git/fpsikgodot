@@ -1,0 +1,3 @@
+res://scripts/foot_ik_controller.gd
+res://scripts/ladder_climb_controller.gd
+res://scripts/player.gd

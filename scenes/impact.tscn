@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3 uid="uid://impact_scene"]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+transparency = 1
+albedo_color = Color(1, 0.8, 0.3, 1)
+emission_enabled = true
+emission = Color(1, 0.6, 0.2, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="2"]
+radius = 0.05
+height = 0.1
+material = SubResource("1")
+
+[node name="Impact" type="Node3D"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("2")
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 0.1
+autostart = true
+
+[connection signal="timeout" from="Timer" to="." method="queue_free"]

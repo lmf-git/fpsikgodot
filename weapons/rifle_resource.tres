@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponResource" load_steps=3 format=3 uid="uid://rifle_resource"]
+
+[ext_resource type="Script" path="res://scripts/weapon_resource.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://rifle_scene" path="res://weapons/rifle.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+name = "Rifle"
+weapon_scene = ExtResource("2")
+damage = 25.0
+fire_rate = 0.08
+weapon_range = 100.0
+magazine_size = 30
+reload_time = 2.0
+auto_reload = true
+automatic = true
+recoil_kick_back = 0.035
+recoil_kick_up = 0.015
+recoil_kick_side = 0.01
+base_spread = 0.0
+spread_increase = 0.008
+max_spread = 0.08
