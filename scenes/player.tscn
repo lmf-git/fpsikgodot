@@ -12,8 +12,8 @@
 [ext_resource type="Script" path="res://scripts/pickup_ik_controller.gd" id="10"]
 [ext_resource type="Script" path="res://scripts/mantle_controller.gd" id="11"]
 
-[sub_resource type="CapsuleShape3D" id="1"]
-radius = 0.35
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
+radius = 0.3
 height = 1.8
 
 [node name="Player" type="CharacterBody3D"]
@@ -28,7 +28,7 @@ script = ExtResource("1")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-shape = SubResource("1")
+shape = SubResource("CapsuleShape3D_1")
 
 [node name="CameraPivot" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -0.15)

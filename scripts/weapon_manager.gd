@@ -119,7 +119,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("shoot"):
 		current_weapon.shoot()
 
-	if event.is_action_pressed("reload"):
+	if InputMap.has_action("reload") and event.is_action_pressed("reload"):
 		current_weapon.reload()
 
 func has_weapon() -> bool:

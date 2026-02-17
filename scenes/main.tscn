@@ -92,6 +92,21 @@ albedo_color = Color(0.45, 0.35, 0.25, 1)
 [sub_resource type="BoxShape3D" id="27"]
 size = Vector3(3, 1.0, 0.15)
 
+[sub_resource type="BoxMesh" id="31"]
+size = Vector3(0.15, 1.7, 0.15)
+
+[sub_resource type="BoxShape3D" id="32"]
+size = Vector3(0.15, 1.7, 0.15)
+
+[sub_resource type="BoxMesh" id="33"]
+size = Vector3(4, 0.15, 0.15)
+
+[sub_resource type="StandardMaterial3D" id="34"]
+albedo_color = Color(0.7, 0.2, 0.15, 1)
+
+[sub_resource type="BoxShape3D" id="35"]
+size = Vector3(4, 0.15, 0.15)
+
 [sub_resource type="BoxMesh" id="28"]
 size = Vector3(0.15, 0.15, 6)
 
@@ -394,3 +409,39 @@ surface_material_override/0 = SubResource("29")
 
 [node name="BeamCollision" type="CollisionShape3D" parent="BalanceBeam"]
 shape = SubResource("30")
+
+[node name="HeadLedge" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 3)
+
+[node name="LeftPost" type="StaticBody3D" parent="HeadLedge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.85, 0)
+collision_mask = 0
+
+[node name="PostMesh" type="MeshInstance3D" parent="HeadLedge/LeftPost"]
+mesh = SubResource("31")
+surface_material_override/0 = SubResource("34")
+
+[node name="PostCollision" type="CollisionShape3D" parent="HeadLedge/LeftPost"]
+shape = SubResource("32")
+
+[node name="RightPost" type="StaticBody3D" parent="HeadLedge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.85, 0)
+collision_mask = 0
+
+[node name="PostMesh" type="MeshInstance3D" parent="HeadLedge/RightPost"]
+mesh = SubResource("31")
+surface_material_override/0 = SubResource("34")
+
+[node name="PostCollision" type="CollisionShape3D" parent="HeadLedge/RightPost"]
+shape = SubResource("32")
+
+[node name="Beam" type="StaticBody3D" parent="HeadLedge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.775, 0)
+collision_mask = 0
+
+[node name="BeamMesh" type="MeshInstance3D" parent="HeadLedge/Beam"]
+mesh = SubResource("33")
+surface_material_override/0 = SubResource("34")
+
+[node name="BeamCollision" type="CollisionShape3D" parent="HeadLedge/Beam"]
+shape = SubResource("35")

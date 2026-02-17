@@ -6,7 +6,7 @@ const SPRINT_SPEED := 8.0
 const JUMP_VELOCITY := 4.5
 const MOUSE_SENSITIVITY := 0.002
 const MAX_STEP_HEIGHT := 0.35  # Maximum height character can step up
-const STEP_CLIMB_SPEED := 8.0  # Meters/second for smooth step climbing
+const STEP_CLIMB_SPEED := 5.0  # Meters/second for smooth step climbing
 
 # Body aim limits (where weapons point)
 const BODY_PITCH_LIMIT_UP := deg_to_rad(60.0)
@@ -30,7 +30,9 @@ const HEAD_RETURN_SPEED := 4.0
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var is_third_person := false
 var is_climbing := false
+var is_ragdoll := false
 var _step_climb_remaining := 0.0  # Pending step height to climb smoothly
+var ragdoll_controller: RagdollController
 
 # Separate body aim from head look
 var body_pitch := 0.0
@@ -40,26 +42,33 @@ var head_pitch_offset := 0.0
 # Head bone tracking
 var skeleton: Skeleton3D
 var head_bone_idx := -1
-const HEAD_BONE_NAMES := ["Head", "head", "HEAD"]
+const HEAD_BONE_NAMES := ["characters3d.com___Head", "Head", "head", "HEAD"]
 
 func _ready() -> void:
 	add_to_group("player")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if third_person_camera:
 		third_person_camera.current = false
+	# Same character for both views — always show full body, hide arms rig
 	if full_body_model:
-		full_body_model.visible = false
+		full_body_model.visible = true
+	if arms_rig:
+		arms_rig.visible = false
 	_find_head_bone()
+	_setup_ragdoll()
+
+func _setup_ragdoll() -> void:
+	if full_body_model:
+		ragdoll_controller = RagdollController.new()
+		ragdoll_controller.name = "RagdollController"
+		full_body_model.add_child(ragdoll_controller)
 
 func _find_head_bone() -> void:
-	if not arms_rig:
-		return
-	skeleton = _find_skeleton(arms_rig)
-	if skeleton:
-		for bone_name in HEAD_BONE_NAMES:
-			head_bone_idx = skeleton.find_bone(bone_name)
-			if head_bone_idx != -1:
-				break
+	# Camera uses fixed position from scene (CameraPivot at y=1.7)
+	# Don't track head bone — FullBodyModel's UpperBodyFollow applies head yaw
+	# which conflicts with camera control, and the 180° rotation inverts offsets
+	skeleton = null
+	head_bone_idx = -1
 
 func _find_skeleton(node: Node) -> Skeleton3D:
 	if node is Skeleton3D:
@@ -75,21 +84,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mouse_x = -event.relative.x * MOUSE_SENSITIVITY
 		var mouse_y = -event.relative.y * MOUSE_SENSITIVITY
 
-		# Yaw: rotate body, head stays centered
-		rotate_y(mouse_x)
+		if is_third_person:
+			# Third person: orbit camera around player, don't rotate player body
+			if third_person_pivot:
+				third_person_pivot.rotate_y(mouse_x)
+		else:
+			# First person: rotate player body
+			rotate_y(mouse_x)
 
-		# Pitch: move body pitch, allow head to look slightly beyond
+		# Pitch: shared between both modes
 		body_pitch += mouse_y
 		body_pitch = clamp(body_pitch, BODY_PITCH_LIMIT_DOWN, BODY_PITCH_LIMIT_UP)
 
-		# Head can look slightly beyond body limits
-		var desired_pitch = body_pitch + mouse_y
-
-		# If trying to look beyond body limit, offset head
-		if desired_pitch > BODY_PITCH_LIMIT_UP:
-			head_pitch_offset = clamp(desired_pitch - BODY_PITCH_LIMIT_UP, 0, HEAD_PITCH_MAX)
-		elif desired_pitch < BODY_PITCH_LIMIT_DOWN:
-			head_pitch_offset = clamp(desired_pitch - BODY_PITCH_LIMIT_DOWN, -HEAD_PITCH_MAX, 0)
+		# Head can look slightly beyond body limits (first person only)
+		if not is_third_person:
+			var desired_pitch = body_pitch + mouse_y
+			if desired_pitch > BODY_PITCH_LIMIT_UP:
+				head_pitch_offset = clamp(desired_pitch - BODY_PITCH_LIMIT_UP, 0, HEAD_PITCH_MAX)
+			elif desired_pitch < BODY_PITCH_LIMIT_DOWN:
+				head_pitch_offset = clamp(desired_pitch - BODY_PITCH_LIMIT_DOWN, -HEAD_PITCH_MAX, 0)
 
 		if third_person_pivot:
 			third_person_pivot.rotation.x = body_pitch
@@ -105,6 +118,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event.is_action_pressed("toggle_camera"):
 		_toggle_camera()
+
+	if event.is_action_pressed("ragdoll"):
+		_toggle_ragdoll()
 
 func _process(delta: float) -> void:
 	# Head offset gradually returns to center
@@ -128,21 +144,18 @@ func _process(delta: float) -> void:
 		camera_pivot.rotation.y = head_yaw_offset
 
 func _physics_process(delta: float) -> void:
-	# Skip normal movement while climbing
-	if is_climbing:
+	# Skip normal movement while climbing or ragdolled
+	if is_climbing or is_ragdoll:
 		return
 
-	# Smooth step climbing: raise incrementally instead of instant snap
+	# Smooth step climbing: direct Y modification (safe for horizontal step surfaces)
 	if _step_climb_remaining > 0.01:
-		var climb_this_frame = minf(_step_climb_remaining, STEP_CLIMB_SPEED * delta)
+		var climb_this_frame = minf(STEP_CLIMB_SPEED * delta, _step_climb_remaining)
 		global_position.y += climb_this_frame
 		_step_climb_remaining -= climb_this_frame
-		velocity.y = maxf(velocity.y, 0.0)  # Don't fall during step climb
-		# Push forward slightly during step climb so capsule clears step edge
-		var input_dir_2 := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-		var step_dir := (transform.basis * Vector3(input_dir_2.x, 0, input_dir_2.y)).normalized()
-		if step_dir.length() > 0.1:
-			global_position += step_dir * SPEED * delta * 0.3
+		if _step_climb_remaining <= 0.0:
+			_step_climb_remaining = 0.0
+			velocity.y = 0.0  # Ensure no residual vertical velocity
 	elif not is_on_floor():
 		velocity.y -= gravity * delta
 
@@ -150,7 +163,23 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP_VELOCITY
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	var direction: Vector3
+
+	if is_third_person and third_person_pivot:
+		# Third person: movement relative to camera direction
+		var cam_yaw = third_person_pivot.global_rotation.y
+		direction = (Basis(Vector3.UP, cam_yaw) * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+		# Rotate player body to face movement direction
+		if direction.length() > 0.1:
+			var target_yaw = atan2(direction.x, direction.z)
+			var old_yaw = rotation.y
+			rotation.y = lerp_angle(rotation.y, target_yaw, 10.0 * delta)
+			# Counter-rotate pivot so camera stays stable
+			if third_person_pivot:
+				third_person_pivot.rotation.y -= rotation.y - old_yaw
+	else:
+		# First person: movement relative to player facing
+		direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 
 	var current_speed := SPEED
 
@@ -325,18 +354,25 @@ func _toggle_camera() -> void:
 		camera.current = false
 		if third_person_camera:
 			third_person_camera.current = true
-		if arms_rig:
-			arms_rig.visible = false
-		if full_body_model:
-			full_body_model.visible = true
 	else:
 		if third_person_camera:
 			third_person_camera.current = false
 		camera.current = true
-		if arms_rig:
-			arms_rig.visible = true
-		if full_body_model:
-			full_body_model.visible = false
+
+func _toggle_ragdoll() -> void:
+	if not ragdoll_controller:
+		return
+
+	is_ragdoll = not is_ragdoll
+
+	if is_ragdoll:
+		# Switch to third person to see the ragdoll
+		if not is_third_person:
+			_toggle_camera()
+		velocity = Vector3.ZERO
+		ragdoll_controller.go_limp()
+	else:
+		ragdoll_controller.recover()
 
 func get_camera() -> Camera3D:
 	if is_third_person and third_person_camera:
