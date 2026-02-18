@@ -33,6 +33,7 @@ var is_climbing := false
 var is_ragdoll := false
 var _step_climb_remaining := 0.0  # Pending step height to climb smoothly
 var ragdoll_controller: RagdollController
+var _ragdoll_forced_third_person := false
 
 # Separate body aim from head look
 var body_pitch := 0.0
@@ -160,12 +161,6 @@ func _physics_process(delta: float) -> void:
 	if is_third_person and third_person_pivot:
 		var cam_yaw = third_person_pivot.global_rotation.y
 		direction = (Basis(Vector3.UP, cam_yaw) * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-		if direction.length() > 0.1:
-			var target_yaw = atan2(direction.x, direction.z)
-			var old_yaw = rotation.y
-			rotation.y = lerp_angle(rotation.y, target_yaw, 10.0 * delta)
-			if third_person_pivot:
-				third_person_pivot.rotation.y -= rotation.y - old_yaw
 	else:
 		direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 
@@ -340,10 +335,16 @@ func _toggle_ragdoll() -> void:
 	if is_ragdoll:
 		if not is_third_person:
 			_toggle_camera()
+			_ragdoll_forced_third_person = true
+		else:
+			_ragdoll_forced_third_person = false
 		velocity = Vector3.ZERO
 		ragdoll_controller.go_limp()
 	else:
 		ragdoll_controller.recover()
+		if _ragdoll_forced_third_person and is_third_person:
+			_toggle_camera()
+		_ragdoll_forced_third_person = false
 
 func get_camera() -> Camera3D:
 	if is_third_person and third_person_camera:
