@@ -85,18 +85,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mouse_y = -event.relative.y * MOUSE_SENSITIVITY
 
 		if is_third_person:
-			# Third person: orbit camera around player, don't rotate player body
 			if third_person_pivot:
 				third_person_pivot.rotate_y(mouse_x)
 		else:
-			# First person: rotate player body
 			rotate_y(mouse_x)
 
-		# Pitch: shared between both modes
 		body_pitch += mouse_y
 		body_pitch = clamp(body_pitch, BODY_PITCH_LIMIT_DOWN, BODY_PITCH_LIMIT_UP)
 
-		# Head can look slightly beyond body limits (first person only)
 		if not is_third_person:
 			var desired_pitch = body_pitch + mouse_y
 			if desired_pitch > BODY_PITCH_LIMIT_UP:
@@ -131,12 +127,9 @@ func _process(delta: float) -> void:
 	if body_aim_pivot:
 		body_aim_pivot.rotation.x = body_pitch
 
-	# Update camera to follow head bone position
 	if camera_pivot and skeleton and head_bone_idx != -1:
 		var head_global = skeleton.global_transform * skeleton.get_bone_global_pose(head_bone_idx)
-		# Position camera at head bone, offset slightly forward
 		camera_pivot.global_position = head_global.origin + head_global.basis.z * -0.1
-		# Apply pitch rotation (head bone handles other rotations)
 		camera_pivot.rotation.x = body_pitch + head_pitch_offset
 		camera_pivot.rotation.y = head_yaw_offset
 	elif camera_pivot:
@@ -144,18 +137,17 @@ func _process(delta: float) -> void:
 		camera_pivot.rotation.y = head_yaw_offset
 
 func _physics_process(delta: float) -> void:
-	# Skip normal movement while climbing or ragdolled
 	if is_climbing or is_ragdoll:
 		return
 
-	# Smooth step climbing: direct Y modification (safe for horizontal step surfaces)
+	# Smooth step climbing
 	if _step_climb_remaining > 0.01:
 		var climb_this_frame = minf(STEP_CLIMB_SPEED * delta, _step_climb_remaining)
 		global_position.y += climb_this_frame
 		_step_climb_remaining -= climb_this_frame
 		if _step_climb_remaining <= 0.0:
 			_step_climb_remaining = 0.0
-			velocity.y = 0.0  # Ensure no residual vertical velocity
+			velocity.y = 0.0
 	elif not is_on_floor():
 		velocity.y -= gravity * delta
 
@@ -166,19 +158,15 @@ func _physics_process(delta: float) -> void:
 	var direction: Vector3
 
 	if is_third_person and third_person_pivot:
-		# Third person: movement relative to camera direction
 		var cam_yaw = third_person_pivot.global_rotation.y
 		direction = (Basis(Vector3.UP, cam_yaw) * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-		# Rotate player body to face movement direction
 		if direction.length() > 0.1:
 			var target_yaw = atan2(direction.x, direction.z)
 			var old_yaw = rotation.y
 			rotation.y = lerp_angle(rotation.y, target_yaw, 10.0 * delta)
-			# Counter-rotate pivot so camera stays stable
 			if third_person_pivot:
 				third_person_pivot.rotation.y -= rotation.y - old_yaw
 	else:
-		# First person: movement relative to player facing
 		direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 
 	var current_speed := SPEED
@@ -190,7 +178,6 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0, current_speed)
 		velocity.z = move_toward(velocity.z, 0, current_speed)
 
-	# Step climbing: detect steps while on floor or during active climb
 	if (is_on_floor() or _step_climb_remaining > 0.01) and direction.length() > 0.1:
 		_handle_step_climbing(direction)
 
@@ -199,7 +186,6 @@ func _physics_process(delta: float) -> void:
 func _handle_step_climbing(direction: Vector3) -> void:
 	var space_state = get_world_3d().direct_space_state
 
-	# Cast forward from foot level to detect obstacle
 	var foot_pos = global_position + Vector3(0, 0.1, 0)
 	var forward_check = direction.normalized() * 0.5
 
@@ -211,11 +197,9 @@ func _handle_step_climbing(direction: Vector3) -> void:
 	foot_query.exclude = [self]
 
 	var foot_result = space_state.intersect_ray(foot_query)
-
 	if foot_result.is_empty():
-		return  # No obstacle ahead
+		return
 
-	# There's something at foot level - check if we can step over it
 	var step_pos = global_position + Vector3(0, MAX_STEP_HEIGHT + 0.1, 0)
 
 	var step_query = PhysicsRayQueryParameters3D.create(
@@ -226,11 +210,9 @@ func _handle_step_climbing(direction: Vector3) -> void:
 	step_query.exclude = [self]
 
 	var step_result = space_state.intersect_ray(step_query)
-
 	if not step_result.is_empty():
-		return  # Obstacle too tall to step over
+		return
 
-	# Check there's ground to step onto
 	var above_obstacle = foot_result.position + Vector3(0, MAX_STEP_HEIGHT + 0.1, 0)
 
 	var ground_query = PhysicsRayQueryParameters3D.create(
@@ -241,45 +223,40 @@ func _handle_step_climbing(direction: Vector3) -> void:
 	ground_query.exclude = [self]
 
 	var ground_result = space_state.intersect_ray(ground_query)
-
 	if ground_result.is_empty():
-		return  # No ground to step onto
+		return
 
-	# Calculate step height needed
 	var step_height = ground_result.position.y - global_position.y
-
 	if step_height > 0.02 and step_height <= MAX_STEP_HEIGHT:
-		# Queue smooth step climb instead of instant snap
 		_step_climb_remaining = maxf(_step_climb_remaining, step_height)
+
+func is_grounded() -> bool:
+	return is_on_floor()
 
 func set_climbing(climbing: bool) -> void:
 	is_climbing = climbing
 
 func _handle_interact() -> void:
-	# Check for mantling first (highest priority when near a fence)
 	var mantle = _find_mantle_controller()
 	if mantle and mantle.has_method("is_mantling") and not mantle.is_mantling():
 		if mantle.has_method("_try_mantle") and mantle._try_mantle():
-			return  # Started mantle
+			return
 
 	if weapon_manager.has_weapon():
 		weapon_manager.drop_weapon()
 	else:
-		# Try to use pickup IK controller for animated pickup (works in both views)
 		var pickup_controller = _find_pickup_controller()
 		if pickup_controller and pickup_controller.has_method("try_pickup_nearest"):
 			if not pickup_controller.is_picking_up():
 				if pickup_controller.try_pickup_nearest(2.5):
-					return  # Started animated pickup
+					return
 
-		# Fallback: check interaction ray (first person only)
 		if interaction_ray and interaction_ray.is_colliding():
 			var collider = interaction_ray.get_collider()
 			if collider is WeaponPickup:
 				weapon_manager.pickup_weapon(collider)
 				return
 
-		# Fallback: search for nearby pickups manually
 		var nearest = _find_nearest_pickup(2.5)
 		if nearest:
 			weapon_manager.pickup_weapon(nearest)
@@ -288,7 +265,6 @@ func _find_nearest_pickup(max_range: float) -> WeaponPickup:
 	var nearest: WeaponPickup = null
 	var nearest_dist := max_range
 
-	# Search all WeaponPickup nodes
 	for node in get_tree().get_nodes_in_group("weapon_pickup"):
 		if node is WeaponPickup:
 			var dist = global_position.distance_to(node.global_position)
@@ -296,7 +272,6 @@ func _find_nearest_pickup(max_range: float) -> WeaponPickup:
 				nearest_dist = dist
 				nearest = node
 
-	# Also search by class if not in group
 	if nearest == null:
 		for node in _find_all_nodes_of_type(get_tree().root, "WeaponPickup"):
 			if node is WeaponPickup:
@@ -316,7 +291,6 @@ func _find_all_nodes_of_type(node: Node, type_name: String) -> Array:
 	return result
 
 func _find_mantle_controller() -> Node:
-	# Search based on current view mode
 	var search_parent = full_body_model if is_third_person else arms_rig
 	if search_parent:
 		for child in search_parent.get_children():
@@ -325,7 +299,6 @@ func _find_mantle_controller() -> Node:
 	return null
 
 func _find_pickup_controller() -> Node:
-	# Search based on current view mode
 	var search_parent = full_body_model if is_third_person else arms_rig
 
 	if search_parent:
@@ -336,7 +309,6 @@ func _find_pickup_controller() -> Node:
 				if subchild.has_method("start_pickup") and subchild.has_method("try_pickup_nearest"):
 					return subchild
 
-	# Fallback: search both
 	if arms_rig:
 		for child in arms_rig.get_children():
 			if child.has_method("try_pickup_nearest"):
@@ -366,7 +338,6 @@ func _toggle_ragdoll() -> void:
 	is_ragdoll = not is_ragdoll
 
 	if is_ragdoll:
-		# Switch to third person to see the ragdoll
 		if not is_third_person:
 			_toggle_camera()
 		velocity = Vector3.ZERO

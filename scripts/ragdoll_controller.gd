@@ -39,13 +39,13 @@ const LEG_BONES := [
 ]
 
 # Spring parameters for normal (active) mode
-# Only spine gets position spring — it connects to the kinematic hips anchor.
-# Other bones are held by joints + anti-gravity + damping. Springing every bone
-# in the chain causes cascading oscillation (parent overshoot moves child target).
-const POSITION_SPRING := 60.0
-const SPRING_BONES := [
-	"characters3d.com___Spine",
-]
+# Proxy chain: target positions computed from kinematic hips + animated targets,
+# applied to ALL simulated bones. Avoids cascading drift from physics-driven parents.
+const POSITION_SPRING := 80.0
+
+# Velocity matching: push all simulated bones to keep up with player movement.
+# Without this, bones lag behind when the player accelerates.
+const VELOCITY_MATCH := 25.0
 
 var gravity: float = 0.0
 var bone_idx_cache: Dictionary = {}
@@ -160,7 +160,7 @@ func _make_physical_bone(bone_name: String, bone_idx: int) -> PhysicalBone3D:
 		var config = _get_joint_config(lower)
 		pb.mass = config.mass
 		pb.angular_damp = 30.0
-		pb.linear_damp = 20.0
+		pb.linear_damp = 3.0
 		pb.set("joint_constraint/swing_span", config.swing)
 		pb.set("joint_constraint/twist_span", config.twist)
 		pb.set("joint_constraint/relaxation", 0.5)
@@ -241,6 +241,30 @@ func _physics_process(delta: float) -> void:
 	_apply_spring_forces(delta)
 
 func _apply_spring_forces(delta: float) -> void:
+	# Build proxy chain: walk all bones in skeleton order (parents always before
+	# children in Godot). For simulated bones, compute target global transform from
+	# animated local targets rather than physics-driven parent poses — avoids
+	# cascading drift down the chain.
+	var proxy: Dictionary = {}  # bone_idx -> global Transform3D
+	for bone_idx in skeleton.get_bone_count():
+		if bone_idx not in simulated_bone_indices:
+			continue
+		var parent_idx = skeleton.get_bone_parent(bone_idx)
+		var parent_global: Transform3D
+		if parent_idx >= 0 and proxy.has(parent_idx):
+			parent_global = proxy[parent_idx]
+		elif parent_idx >= 0:
+			# Kinematic parent: skeleton pose is animation-driven, use it directly
+			parent_global = skeleton.global_transform * skeleton.get_bone_global_pose(parent_idx)
+		else:
+			parent_global = skeleton.global_transform
+		var target_local: Transform3D
+		if upper_body_follow and bone_idx in upper_body_follow.target_bone_poses:
+			target_local = upper_body_follow.target_bone_poses[bone_idx]
+		else:
+			target_local = skeleton.get_bone_rest(bone_idx)
+		proxy[bone_idx] = parent_global * target_local
+
 	for i in simulator.get_child_count():
 		var pb = simulator.get_child(i) as PhysicalBone3D
 		if not pb or not pb.is_simulating_physics():
@@ -253,28 +277,22 @@ func _apply_spring_forces(delta: float) -> void:
 		# 1. Counteract gravity so bones don't sag
 		pb.apply_central_impulse(Vector3(0, gravity * pb.mass * delta, 0))
 
-		# 2. Position spring — ONLY on root bones (spine connects to kinematic hips).
-		#    Other bones are held by cone joints + damping. Springing every bone in
-		#    the chain causes cascading oscillation.
-		if pb.bone_name in SPRING_BONES:
-			var target_local: Transform3D
-			if upper_body_follow and bone_idx in upper_body_follow.target_bone_poses:
-				target_local = upper_body_follow.target_bone_poses[bone_idx]
-			else:
-				target_local = skeleton.get_bone_rest(bone_idx)
+		# 2. Velocity matching — push each bone to keep up with the player's
+		#    horizontal velocity so the upper body doesn't fall behind when moving.
+		var player_hvel = Vector3(player.velocity.x, 0.0, player.velocity.z)
+		if player_hvel.length_squared() > 0.01:
+			var bone_hvel = Vector3(pb.linear_velocity.x, 0.0, pb.linear_velocity.z)
+			var vel_diff = player_hvel - bone_hvel
+			pb.apply_central_impulse(vel_diff * VELOCITY_MATCH * pb.mass * delta)
 
-			var parent_idx = skeleton.get_bone_parent(bone_idx)
-			var parent_global: Transform3D
-			if parent_idx >= 0:
-				parent_global = skeleton.global_transform * skeleton.get_bone_global_pose(parent_idx)
-			else:
-				parent_global = skeleton.global_transform
-			var target_pos = (parent_global * target_local).origin
-
-			var pos_diff = target_pos - pb.global_transform.origin
+		# 3. Position spring toward proxy target for ALL simulated bones.
+		#    The proxy chain ensures targets are animation-driven, not physics-driven,
+		#    so corrections are always toward the correct animated position.
+		if proxy.has(bone_idx):
+			var pos_diff = proxy[bone_idx].origin - pb.global_transform.origin
 			var diff_len = pos_diff.length()
-			if diff_len > 0.15:
-				pos_diff = pos_diff / diff_len * 0.15
+			if diff_len > 0.3:
+				pos_diff = pos_diff / diff_len * 0.3
 			pb.apply_central_impulse(pos_diff * POSITION_SPRING * delta)
 
 func is_bone_simulated(bone_idx: int) -> bool:
@@ -322,33 +340,43 @@ func recover() -> void:
 		return
 	is_limp = false
 
+	# Capture hips world position BEFORE stopping simulation
+	var recover_pos := player.global_position
+	var hips_idx = bone_idx_cache.get(HIPS_BONE, -1)
+	if hips_idx >= 0:
+		recover_pos = (skeleton.global_transform * skeleton.get_bone_global_pose(hips_idx)).origin
+
+	# Destroy old simulator completely — stale physics state on reused
+	# PhysicalBone3D objects causes mesh distortion after limp ragdoll.
 	simulator.physical_bones_stop_simulation()
-
-	# Remove leg bones
-	for pb in limp_bone_nodes:
-		if pb.get_parent() == simulator:
-			simulator.remove_child(pb)
-		pb.queue_free()
+	skeleton.remove_child(simulator)
+	simulator.free()
 	limp_bone_nodes.clear()
+	arm_bone_nodes.clear()
+	hips_pb = null
 
-	# Reset ALL bone poses to rest — prevents shearing on recover
+	# Reset ALL bone poses to rest before recreating
 	for i in skeleton.get_bone_count():
 		skeleton.set_bone_pose(i, skeleton.get_bone_rest(i))
 
-	# Restore normal damping
-	_set_all_damping(30.0, 20.0)
+	# Fresh simulator — no stale physics state
+	_create_simulator()
+	arms_active = true
 
-	# Teleport player to hips position
-	if player and skeleton:
-		var hips_idx = bone_idx_cache.get(HIPS_BONE, -1)
-		if hips_idx >= 0:
-			var hips_global = skeleton.global_transform * skeleton.get_bone_global_pose(hips_idx)
-			player.global_position = hips_global.origin
-			player.global_position.y += 0.9
-			player.velocity = Vector3.ZERO
+	# Teleport player to where ragdoll landed
+	player.global_position = recover_pos
+	player.global_position.y += 0.9
+	player.velocity = Vector3.ZERO
 
 	if collision_shape:
 		collision_shape.disabled = false
+
+	# Reset sibling controller state — their cached positions are stale
+	for ctrl in sibling_controllers:
+		if ctrl is FootIKController:
+			ctrl.reset_positions()
+		elif ctrl is UpperBodyFollow:
+			ctrl.reset_walk_state()
 
 	for ctrl in sibling_controllers:
 		ctrl.set_process(true)

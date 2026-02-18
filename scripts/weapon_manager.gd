@@ -77,7 +77,7 @@ func _process(delta: float) -> void:
 	if player and player is CharacterBody3D:
 		var vel = player.velocity
 		var speed = Vector2(vel.x, vel.z).length()
-		if speed > 0.5 and player.is_on_floor():
+		if speed > 0.5 and (player.is_grounded() if player.has_method("is_grounded") else player.is_on_floor()):
 			bob_time += delta * BOB_SPEED
 			var bob_mult = 1.0 - aim_lerp * 0.5
 			bob_offset.x = sin(bob_time) * BOB_AMOUNT * bob_mult

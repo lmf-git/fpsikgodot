@@ -349,3 +349,15 @@ func _update_walk_animation(delta: float) -> void:
 		elif foot_ik_controller.right_state == FootIKController.FootState.STEPPING:
 			target_arm_swing = swing_amount
 	walk_arm_swing = lerpf(walk_arm_swing, target_arm_swing, 10.0 * delta)
+
+func reset_walk_state() -> void:
+	walk_shoulder_twist = 0.0
+	walk_lean_forward = 0.0
+	walk_lean_lateral = 0.0
+	walk_spine_twist = 0.0
+	walk_arm_swing = 0.0
+	head_yaw = 0.0
+	target_head_yaw = 0.0
+	climb_blend = 0.0
+	if player:
+		last_player_yaw = player.rotation.y

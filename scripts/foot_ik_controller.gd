@@ -90,6 +90,7 @@ var original_hips_pose: Transform3D
 var ladder_controller: Node
 var pickup_controller: Node
 var mantle_controller: Node
+var ragdoll_controller: RagdollController
 
 func _ready() -> void:
 	await get_tree().create_timer(0.5).timeout
@@ -151,6 +152,8 @@ func _setup() -> void:
 			pickup_controller = child
 		if child is MantleController:
 			mantle_controller = child
+		if child is RagdollController:
+			ragdoll_controller = child
 
 	# Initialize positions and yaw tracking
 	last_player_yaw = player.rotation.y
@@ -337,7 +340,7 @@ func _physics_process(delta: float) -> void:
 	# Grounded if on floor or actively step climbing
 	var step_remaining = player.get("_step_climb_remaining")
 	var is_step_climbing = step_remaining != null and step_remaining > 0.01
-	var grounded = player.is_on_floor() or is_step_climbing
+	var grounded = (player.is_grounded() if player.has_method("is_grounded") else player.is_on_floor()) or is_step_climbing
 
 	if not grounded:
 		if left_ik:
@@ -503,6 +506,42 @@ func _process_walk(delta: float) -> void:
 				if right_foot_grounded:
 					right_plant_pos = right_plant_pos.lerp(right_ground_pos, 3.0 * delta)
 
+func reset_positions() -> void:
+	if not player or not ik_ready:
+		return
+	walk_initialized = false
+	is_walking = false
+	left_state = FootState.PLANTED
+	right_state = FootState.PLANTED
+	step_progress = 0.0
+	accumulated_yaw = 0.0
+	last_player_yaw = player.rotation.y
+	current_hip_offset = 0.0
+
+	var player_right = player.global_transform.basis.x
+	var base_left = player.global_position - player_right * current_foot_spread
+	var base_right = player.global_position + player_right * current_foot_spread
+	base_left.y = player.global_position.y + foot_offset
+	base_right.y = player.global_position.y + foot_offset
+
+	left_plant_pos = base_left
+	right_plant_pos = base_right
+	left_foot_smoothed = base_left
+	right_foot_smoothed = base_right
+	left_ground_pos = base_left
+	right_ground_pos = base_right
+
+	if left_ik:
+		left_ik.interpolation = 0.0
+	if right_ik:
+		right_ik.interpolation = 0.0
+
+func get_foot_targets() -> Dictionary:
+	return {"left": left_foot_smoothed, "right": right_foot_smoothed}
+
+func _is_ragdoll_driving_legs() -> bool:
+	return false
+
 func _init_plant_positions() -> void:
 	var player_right = player.global_transform.basis.x
 	if left_foot_grounded:
@@ -647,7 +686,9 @@ func _update_ik_targets(delta: float) -> void:
 	var on_narrow = current_foot_spread < normal_foot_spread - 0.02
 	var needs_ik = is_walking or height_range > min_height_threshold or max_diff > min_height_threshold or on_narrow
 
-	var target_interp = 1.0 if needs_ik else 0.0
+	# When ragdoll PD drives legs, disable SkeletonIK3D so physics controls bones
+	var ragdoll_legs = _is_ragdoll_driving_legs()
+	var target_interp = 0.0 if ragdoll_legs else (1.0 if needs_ik else 0.0)
 	if left_ik:
 		left_ik.interpolation = lerpf(left_ik.interpolation, target_interp, foot_ik_speed * delta)
 	if right_ik:
